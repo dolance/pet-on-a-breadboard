@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4ede1">
+  <title>Pet on a Breadboard</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="shell masthead">
+    <div>
+      <p class="eyebrow">A programmable pocket pet</p>
+      <h1>Pet on a <em>Breadboard</em></h1>
+      <p>Press Feed to meet your pet. If it gets mad, follow the wire.</p>
+    </div>
+    <button type="button" class="button muted-button" id="reset">Reset pet and wires</button>
+  </header>
+
+  <main class="shell">
+    <div class="workspace">
+      <section class="panel habitat" aria-labelledby="habitat-title">
+        <div class="panel-title">
+          <div><p class="eyebrow">Habitat</p><h2 id="habitat-title">Crumb</h2></div>
+          <output id="mood" class="mood" data-mood="asleep">Asleep</output>
+        </div>
+
+        <div class="stage" id="stage" data-mood="asleep">
+          <div class="window" aria-hidden="true"></div>
+          <div class="floor" aria-hidden="true"></div>
+          <canvas id="pet-art" width="320" height="208" role="img" aria-label="Pixel pet, asleep"></canvas>
+          <span class="stage-caption" id="reaction">Crumb is asleep and hungry.</span>
+        </div>
+
+        <div class="meter-row">
+          <label for="hunger">Hunger</label>
+          <progress id="hunger" value="3" max="3">3 of 3</progress>
+          <output id="hunger-value">3 / 3</output>
+        </div>
+        <div class="pet-controls">
+          <button type="button" class="button feed-button" data-input="feed">Feed</button>
+          <button type="button" class="button" data-input="nap">Nap</button>
+          <button type="button" class="button" data-input="tick">Tick</button>
+        </div>
+        <p class="event-log" role="status" id="event-log">Try Feed, then check where the signal went.</p>
+      </section>
+
+      <section class="panel wires-panel" aria-labelledby="wires-title">
+        <div class="panel-title">
+          <div><p class="eyebrow">Signals</p><h2 id="wires-title">Wiring bench</h2></div>
+        </div>
+        <div class="board">
+          <canvas id="wiring-art" width="496" height="224" role="img" aria-label="Feed is wired to Alarm. Nap is wired to Nap."></canvas>
+          <span aria-hidden="true" class="pin source-pin feed-pin">Feed</span>
+          <span aria-hidden="true" class="pin source-pin nap-pin">Nap</span>
+          <span aria-hidden="true" class="pin port-pin eat-port">Eat</span>
+          <span aria-hidden="true" class="pin port-pin nap-port">Nap</span>
+          <span aria-hidden="true" class="pin port-pin alarm-port">Alarm</span>
+        </div>
+        <div class="wire-settings">
+          <label class="feed-label">Feed connects to
+            <select id="feed-route">
+              <option value="EAT">Eat</option>
+              <option value="NAP">Nap</option>
+              <option value="ALARM" selected>Alarm</option>
+            </select>
+          </label>
+          <label class="nap-label">Nap connects to
+            <select id="nap-route">
+              <option value="EAT">Eat</option>
+              <option value="NAP" selected>Nap</option>
+              <option value="ALARM">Alarm</option>
+            </select>
+          </label>
+        </div>
+        <p class="wire-help">Change an endpoint, then press the same button again. Tick always goes straight to the brain.</p>
+        <button type="button" class="button muted-button" id="inspect">Inspect the brain</button>
+      </section>
+    </div>
+
+    <details class="panel brain" id="brain">
+      <summary><h2>Brain</h2><span>Assembly, memory, and execution trace</span></summary>
+      <div class="brain-body">
+        <div class="brain-layout">
+          <section aria-labelledby="source-label">
+            <h3 id="source-label">Assembly source</h3>
+            <div class="editor">
+              <pre id="line-numbers" aria-hidden="true"></pre>
+              <textarea id="source" aria-labelledby="source-label" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"></textarea>
+            </div>
+            <div class="editor-controls">
+              <button type="button" class="button feed-button" id="assemble">Assemble</button>
+              <button type="button" class="button" id="starter">Load starter</button>
+            </div>
+            <p class="status" id="assembly-status" role="status"></p>
+          </section>
+
+          <section aria-labelledby="memory-title">
+            <h3 id="memory-title">Pet memory</h3>
+            <dl class="registers">
+              <div><dt><code>00</code> Hunger</dt><dd id="hunger-bits">11</dd></div>
+              <div><dt><code>01</code> Mood</dt><dd id="mood-bits">10</dd></div>
+            </dl>
+            <h3>Program bytes</h3>
+            <div class="table-scroll" tabindex="0" aria-label="Scrollable disassembly">
+              <table>
+                <thead><tr><th scope="col">Addr</th><th scope="col">Bytes</th><th scope="col">Instruction</th><th scope="col">Line</th></tr></thead>
+                <tbody id="program"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section class="trace-section" aria-labelledby="trace-title">
+          <h3 id="trace-title">Last event</h3>
+          <p class="status" id="trace-description">Press a pet button to see its execution trace.</p>
+          <div class="table-scroll trace-scroll" tabindex="0" aria-label="Scrollable execution trace" hidden id="trace-frame">
+            <table>
+              <thead><tr><th scope="col">Step</th><th scope="col">Line</th><th scope="col">PC</th><th scope="col">Bytes</th><th scope="col">Operation</th><th scope="col">A</th><th scope="col">Next PC</th><th scope="col">Write</th></tr></thead>
+              <tbody id="trace"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <details class="reference">
+          <summary>Instruction reference</summary>
+          <dl>
+            <dt><code>LDI n / ADDI n / XORI n</code></dt><dd>Set A, add to A modulo 256, or XOR a byte with A.</dd>
+            <dt><code>LOAD addr / STORE addr</code></dt><dd>Read or write RAM. Use HUNGER, MOOD, or an address from 0x00 to 0x0F.</dd>
+            <dt><code>SENSE port</code></dt><dd>Set A to 1 if EAT, NAP, ALARM, or TICK matches the current signal, or 0 otherwise.</dd>
+            <dt><code>JNZ label / JMP label</code></dt><dd>Jump when A is nonzero, or always jump.</dd>
+            <dt><code>HALT</code></dt><dd>End the event and commit valid RAM changes.</dd>
+          </dl>
+        </details>
+      </div>
+    </details>
+  </main>
+</body>
+</html>

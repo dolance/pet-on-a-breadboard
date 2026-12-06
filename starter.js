@@ -1,0 +1,53 @@
+export const STARTER = [
+  '# Handle the signal delivered by the wiring panel.',
+  '        SENSE EAT',
+  '        JNZ eat',
+  '        SENSE NAP',
+  '        JNZ nap',
+  '        SENSE ALARM',
+  '        JNZ alarm',
+  '',
+  '# TICK raises hunger unless it is already 3.',
+  'tick:   LOAD HUNGER',
+  '        XORI 3',
+  '        JNZ grow',
+  '        HALT',
+  'grow:   LOAD HUNGER',
+  '        ADDI 1',
+  '        STORE HUNGER',
+  '        HALT',
+  '',
+  '# EAT lowers hunger and calms the pet.',
+  'eat:    LOAD HUNGER',
+  '        JNZ reduce',
+  '        JMP calm',
+  'reduce: ADDI 255',
+  '        STORE HUNGER',
+  'calm:   LDI 0',
+  '        STORE MOOD',
+  '        HALT',
+  '',
+  'nap:    LDI 2',
+  '        STORE MOOD',
+  '        HALT',
+  'alarm:  LDI 1',
+  '        STORE MOOD',
+  '        HALT',
+].join('\n');
+
+export const HEARTY_EAT = [
+  'eat:    LOAD HUNGER',
+  '        JNZ check_one',
+  '        JMP calm',
+  'check_one: XORI 1',
+  '        JNZ subtract_two',
+  '        LDI 0',
+  '        JMP save_meal',
+  'subtract_two: LOAD HUNGER',
+  '        ADDI 254',
+  'save_meal: STORE HUNGER',
+].join('\n');
+
+export const HEARTY = STARTER
+  .replace('# EAT lowers hunger and calms the pet.', '# EAT lowers hunger by 2, with a floor of zero.')
+  .replace(/eat:[\s\S]*?(?=calm:)/, HEARTY_EAT + '\n');
